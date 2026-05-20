@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareForward - Interactive Prototype Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #2d5a5a;
+            --primary-light: #eef5f5;
+            --secondary: #34d399;
+            --warning: #f59e0b;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --bg-body: #f8fafc;
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding-bottom: 60px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Kanit', sans-serif;
+        }
+
+        /* Header Navigation */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .navbar {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .role-switcher {
+            display: flex;
+            background-color: #f1f5f9;
+            padding: 5px;
+            border-radius: 30px;
+            gap: 5px;
+        }
+
+        .role-btn {
+            border: none;
+            padding: 8px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Kanit', sans-serif;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .role-btn.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px rgba(45, 90, 90, 0.2);
+        }
+
+        /* Container & Grid Setup */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Form / Donor Side Design */
+        .grid-donor {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-title {
+            font-size: 24px;
+            color: var(--primary);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        .form-control:focus {
+            outline: 2px solid var(--primary);
+        }
+
+        .upload-placeholder {
+            border: 2px dashed #cbd5e1;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #fafafa;
+            transition: 0.3s;
+        }
+
+        .upload-placeholder:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .btn-submit {
+            background-color: var(--primary);
+            color: white;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            opacity: 0.9;
+        }
+
+        /* Timeline / Verification Design */
+        .verification-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .status-box {
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 6px solid #e2e8f0;
+            background: #f8fafc;
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            opacity: 0.5;
+            transition: all 0.5s;
+        }
+
+        .status-box.active {
+            opacity: 1;
+            background: white;
+            box-shadow: var(--card-shadow);
+        }
+
+        .status-box.success { border-left-color: var(--secondary); }
+        .status-box.warning { border-left-color: var(--warning); }
+        .status-box.info { border-left-color: #3b82f6; }
+
+        .status-icon {
+            font-size: 24px;
+            margin-top: 2px;
+        }
+
+        /* Buyer Side Marketplace Design */
+        .market-header {
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 15px;
+            width: 500px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .product-img-wrapper {
+            height: 220px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            color: var(--primary);
+            position: relative;
+        }
+
+        .trust-badge {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            background-color: #d1fae5;
+            color: #065f46;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .product-info {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-tag {
+            font-size: 13px;
+            text-transform: uppercase;
+            font-weight: bold;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .product-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        /* Price Benchmarking UI */
+        .price-benchmark-box {
+            background: var(--primary-light);
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: auto;
+            border: 1px dashed rgba(45, 90, 90, 0.2);
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .market-price { text-decoration: line-through; color: var(--text-muted); }
+        .cf-price { font-size: 18px; font-weight: 700; color: var(--primary); }
+        
+        .savings-badge {
+            background: #ef4444;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .banner-burning-need {
+            background: linear-gradient(135deg, #2d5a5a 0%, #1e3a3a 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="navbar">
+            <a href="#" class="brand">
+                <i class="fa-solid fa-heart-pulse"></i> CareForward
+            </a>
+            <div class="role-switcher">
+                <button class="role-btn active" onclick="switchRole('donor')"><i class="fa-solid fa-hand-holding-heart"></i> ฝั่งผู้ส่งต่อ (Donors)</button>
+                <button class="role-btn" onclick="switchRole('buyer')"><i class="fa-solid fa-cart-shopping"></i> ฝั่งผู้รับต่อ (Buyers)</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <div id="section-donor" class="page-section active">
+            <div class="grid-donor">
+                <div class="card">
+                    <h3 class="form-title"><i class="fa-solid fa-file-circle-plus"></i> แจ้งส่งต่ออุปกรณ์ / แก้ปัญหาบ้านรก</h3>
+                    <form id="donorForm" onsubmit="handleDonorSubmit(event)">
+                        <div class="form-group">
+                            <label>ชื่ออุปกรณ์การแพทย์</label>
+                            <input type="text" class="form-control" placeholder="เช่น เตียงผู้ป่วยไฟฟ้า 3 ฟังก์ชัน" required>
+                        </div>
+                        <div class="form-group">
+                            <label>หมวดหมู่อุปกรณ์</label>
+                            <select class="form-control">
+                                <option>เตียงและที่นอนลม</option>
+                                <option>เครื่องผลิตออกซิเจน / ถังออกซิเจน</option>
+                                <option>รถเข็น (Wheelchair) / อุปกรณ์ช่วยเดิน</option>
+                                <option>เครื่องวัดและอุปกรณ์ประเมินสัญญาณชีพ</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>รูปแบบการส่งต่อ</label>
+                            <select class="form-control">
+                                <option>บริจาคฟรี (เพื่อสาธารณกุศล)</option>
+                                <option>ปล่อยเช่ารายเดือนราคามิตรภาพ</option>
+                                <option>ขายต่อมือสองราคาประหยัด</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>อัปโหลดภาพถ่ายอุปกรณ์ (เพื่อทำประเมินเบื้องต้น)</label>
+                            <div class="upload-placeholder" onclick="simulateUpload()">
+                                <i class="fa-solid fa-cloud-arrow-up" style="font-size: 32px; color: var(--primary); margin-bottom: 10px;"></i>
+                                <p id="upload-status" style="font-size: 15px; color: var(--text-muted);">คลิกเพื่ออัปโหลดภาพถ่ายขจัดความรกในบ้าน</p>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-submit">ส่งข้อมูลเข้าระบบ Double Verification</button>
+                    </form>
+                </div>
+
+                <div>
+                    <h3 style="margin-bottom: 25px; color: var(--text-main);">ระบบติดตามและตรวจสอบสภาพ (Double Verification)</h3>
+                    <div class="verification-timeline">
+                        
+                        <div id="step-1" class="status-box info active">
+                            <div class="status-icon"><i class="fa-solid fa-circle-info" style="color: #3b82f6;"></i></div>
+                            <div>
+                                <h4>1. รอนำส่งข้อมูลเข้าสู่แพลตฟอร์ม</h4>
+                                <p>กรอกฟอร์มด้านซ้ายมือและกดส่งข้อมูลเพื่อเริ่มกระบวนการยืนยันมาตรฐานความปลอดภัย</p>
+                            </div>
+                        </div>
+
+                        <div id="step-2" class="status-box warning">
+                            <div class="status-icon"><i class="fa-solid fa-laptop-medical" style="color: var(--warning);"></i></div>
+                            <div>
+                                <h4>2. Digital Assessment (ประเมินด่วนผ่านระบบ) <span class="badge" style="background: var(--warning)">Quick - Q</span></h4>
+                                <p>เจ้าหน้าที่ทางเทคนิคกำลังตรวจสอบประวัติยี่ห้อและสภาพอุปกรณ์เบื้องต้นจากรูปถ่ายผ่านแดชบอร์ด</p>
+                            </div>
+                        </div>
+
+                        <div id="step-3" class="status-box success">
+                            <div class="status-icon"><i class="fa-solid fa-truck-ramp-box" style="color: var(--secondary);"></i></div>
+                            <div>
+                                <h4>3. Physical Inspection & Sanitization <span class="badge" style="background: var(--secondary)">Risk Management</span></h4>
+                                <p>ทีมงานลงพื้นที่ประเมึนโครงสร้างทางกายภาพจริง ทำความสะอาด บำบัดฆ่าเชื้อ 99.9% และซีลพลาสติกก่อนออกใบรับรอง</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-buyer" class="page-section">
+            <div class="banner-burning-need">
+                <div>
+                    <h2 style="margin-bottom: 8px;"><i class="fa-solid fa-tags"></i> มาร์เก็ตเพลสเพื่อผู้ดูแลหลัก</h2>
+                    <p style="font-size: 16px; opacity: 0.9;">เข้าถึงอุปกรณ์การแพทย์พรีเมียมมือสอง ผ่านการรับรองความปลอดภัยที่ช่วยเซฟเงินสูงสุดถึง 60%</p>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; display:block;">ลดภาระค่าใช้จ่ายสะสม</span>
+                    <strong style="font-size: 32px; font-family: 'Kanit';">Smart Saving</strong>
+                </div>
+            </div>
+
+            <div class="market-header">
+                <h3 style="color: var(--primary);">รายการอุปกรณ์พร้อมส่งต่อ</h3>
+                <div class="search-container">
+                    <input type="text" class="form-control" placeholder="ค้นหา เช่น เตียงไฟฟ้า, รถเข็นน้ำหนักเบา...">
+                    <button class="btn-submit" style="width: auto; padding: 0 25px;"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            </div>
+
+            <div class="product-grid">
+                
+                <div class="product-card">
+                    <div class="product-img-wrapper">
+                        <i class="fa-solid fa-bed-pulse"></i>
+                        <div class="trust-badge"><i class="fa-solid fa-shield-virus"></i> Sanitized & Inspected</div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-tag">เตียงและที่นอนลม</span>
+                        <h4 class="product-name">เตียงผู้ป่วยไฟฟ้าพรีเมียม 3 ฟังก์ชัน มือสองคัดสภาพ</h4>
+                        <div class="price-benchmark-box">
+                            <div class="price-row">
+                                <span>ราคาตลาด (ของใหม่)</span>
+                                <span class="market-price">฿45,000</span>
+                            </div>
+                            <div class="price-row" style="margin-bottom: 0;">
+                                <span style="font-weight: 600;">ราคา CareForward (เช่ารายเดือน)</span>
+                                <span class="cf-price">฿1,800 / เดือน <span class="savings-badge">เซฟ 60%</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img-wrapper">
+                        <i class="fa-solid fa-wind"></i>
+                        <div class="trust-badge"><i class="fa-solid fa-shield-virus"></i> Sanitized & Inspected</div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-tag">เครื่องผลิตออกซิเจน</span>
+                        <h4 class="product-name">เครื่องผลิตออกซิเจนบริสุทธิ์ ขนาด 5 ลิตร (รุ่นเสียงเงียบ)</h4>
+                        <div class="price-benchmark-box">
+                            <div class="price-row">
+                                <span>ราคาตลาด (ของใหม่)</span>
+                                <span class="market-price">฿28,000</span>
+                            </div>
+                            <div class="price-row" style="margin-bottom: 0;">
+                                <span style="font-weight: 600;">ราคา CareForward (เช่ารายเดือน)</span>
+                                <span class="cf-price">฿1,200 / เดือน <span class="savings-badge">เซฟ 65%</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img-wrapper">
+                        <i class="fa-solid fa-hot-tub-person"></i>
+                        <div class="trust-badge"><i class="fa-solid fa-shield-virus"></i> Sanitized & Inspected</div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-tag">เตียงและที่นอนลม</span>
+                        <h4 class="product-name">ที่นอนลมป้องกันแผลกดทับ ลอนหนาพิเศษพร้อมปั๊มลมไฟฟ้า</h4>
+                        <div class="price-benchmark-box">
+                            <div class="price-row">
+                                <span>ราคาตลาด (ของใหม่)</span>
+                                <span class="market-price">฿9,500</span>
+                            </div>
+                            <div class="price-row" style="margin-bottom: 0;">
+                                <span style="font-weight: 600;">ราคา CareForward (เช่ารายเดือน)</span>
+                                <span class="cf-price">฿400 / เดือน <span class="savings-badge">เซฟ 60%</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img-wrapper">
+                        <i class="fa-solid fa-pump-medical"></i>
+                        <div class="trust-badge"><i class="fa-solid fa-shield-virus"></i> Sanitized & Inspected</div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-tag">เครื่องดูดเสมหะ</span>
+                        <h4 class="product-name">เครื่องดูดเสมหะแรงดึงสูงพกพา (High Vacuum Suction)</h4>
+                        <div class="price-benchmark-box">
+                            <div class="price-row">
+                                <span>ราคาตลาด (ของใหม่)</span>
+                                <span class="market-price">฿7,800</span>
+                            </div>
+                            <div class="price-row" style="margin-bottom: 0;">
+                                <span style="font-weight: 600;">ราคา CareForward (เช่ารายเดือน)</span>
+                                <span class="cf-price">฿350 / เดือน <span class="savings-badge">เซฟ 60%</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img-wrapper">
+                        <i class="fa-solid fa-shuttle-space" style="transform: rotate(90deg);"></i>
+                        <div class="trust-badge"><i class="fa-solid fa-shield-virus"></i> Sanitized & Inspected</div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-tag">เครื่องผลิตออกซิเจน</span>
+                        <h4 class="product-name">เครื่องผลิตออกซิเจนบริสุทธิ์ ขนาด 5 ลิตร มาตรฐานโรงพยาบาล</h4>
+                        <div class="price-benchmark-box">
+                            <div class="price-row">
+                                <span>ราคาตลาด (ของใหม่)</span>
+                                <span class="market-price">฿28,000</span>
+                            </div>
+                            <div class="price-row" style="margin-bottom: 0;">
+                                <span style="font-weight: 600;">ราคา CareForward (ซื้อขาด)</span>
+                                <span class="cf-price">฿11,200 <span class="savings-badge">เซฟ 60%</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img-wrapper">
+                        <i class="fa-solid fa-wheelchair"></i>
+                        <div class="trust-badge"><i class="fa-solid fa-shield-virus"></i> Sanitized & Inspected</div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-tag">รถเข็นและอุปกรณ์ช่วยเดิน</span>
+                        <h4 class="product-name">รถเข็นพรีเมียม อลูมิเนียมอัลลอยด์น้ำหนักเบา พับพกพาง่าย</h4>
+                        <div class="price-benchmark-box">
+                            <div class="price-row">
+                                <span>ราคาตลาด (ของใหม่)</span>
+                                <span class="market-price">฿8,500</span>
+                            </div>
+                            <div class="price-row" style="margin-bottom: 0;">
+                                <span style="font-weight: 600;">ราคา CareForward (บริจาคส่งต่อ)</span>
+                                <span class="cf-price" style="color: var(--secondary);">ฟรี! ฿0 <span class="savings-badge" style="background:var(--secondary);">ค่านำส่งต่ำ</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Role Switcher Function
+        function switchRole(role) {
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            
+            if(role === 'donor') {
+                event.currentTarget.classList.add('active');
+                document.getElementById('section-donor').classList.add('active');
+            } else {
+                event.currentTarget.classList.add('active');
+                document.getElementById('section-buyer').classList.add('active');
+            }
+        }
+
+        // Fake Upload Simulation
+        function simulateUpload() {
+            const statusText = document.getElementById('upload-status');
+            statusText.innerText = "กำลังอัปโหลดรูปภาพเตียงผู้ป่วยเพื่อลดพื้นที่รก...";
+            statusText.style.color = "var(--warning)";
+            
+            setTimeout(() => {
+                statusText.innerText = "✓ อัปโหลดสำเร็จ! ภาพถ่ายผ่านการจัดส่งแล้ว";
+                statusText.style.color = "var(--secondary)";
+            }, 1500);
+        }
+
+        // Live Double Verification Process Simulation
+        function handleDonorSubmit(event) {
+            event.preventDefault();
+            
+            const step1 = document.getElementById('step-1');
+            const step2 = document.getElementById('step-2');
+            const step3 = document.getElementById('step-3');
+
+            // Reset Animation Status
+            step2.classList.remove('active');
+            step3.classList.remove('active');
+
+            // Run Simulation Steps
+            alert("ส่งข้อมูลเข้าสู่ระบบแล้ว! กำลังประมวลผลข้อมูลผ่านโมเดล Double Verification");
+            
+            // Trigger Step 2 (Digital Assessment)
+            setTimeout(() => {
+                step1.style.opacity = "0.5";
+                step2.classList.add('active');
+                step2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 1000);
+
+            // Trigger Step 3 (Physical Inspection)
+            setTimeout(() => {
+                step2.style.opacity = "0.5";
+                step3.classList.add('active');
+                step3.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                alert("🎉 การตรวจประเมินผ่านฉลากแบบไร้ความเสี่ยง! อุปกรณ์ของคุณผ่านเกณฑ์เบื้องต้นและพร้อมรับเครื่องหมาย 'Sanitized & Inspected' เรียบร้อย");
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
